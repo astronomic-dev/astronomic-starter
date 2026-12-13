@@ -15,9 +15,14 @@
  *      listed screen, and each screen answers with its status (200, or the
  *      `status` it lists, e.g. 404).
  * Builds into dist-system-off-<source> and dist-system-on-<source>, removes
- * them at the end. Never modifies source files. EmDash needs a seeded data.db.
+ * them at the end. Never modifies source files. A source other than Markdown
+ * reads a demo database seeded fresh for the run (scripts/lib/demo-db.mjs),
+ * not ./data.db.
  */
 import { runSystem } from "@astronomic/theme-core/scripts/system.mjs";
+import { freshFixtures } from "./lib/demo-db.mjs";
 import config from "./theme-tests.mjs";
 
-await runSystem(config);
+const sources = process.argv.slice(2);
+// No sources named: markdown, emdash and mixed.
+await runSystem(!sources.length || sources.some((s) => s !== "markdown") ? freshFixtures(config) : config);

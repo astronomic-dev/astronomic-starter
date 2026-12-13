@@ -21,7 +21,7 @@
  *  7. live-real-action: a real address and real actions. The forms, as they are, with no placeholder email beside them.
  *  8. emdash-server: an EmDash production server. On a placeholder action, no form with no address or a real one, and
  *     one line in the log for each form; a real action is left as it is; with the demo-brand folder, demo forms. It reads
- *     a copy of ./data.db (`pnpm seed:emdash`), and a downloaded copy with no data.db skips it and says so.
+ *     a demo database seeded fresh for the case (scripts/lib/demo-db.mjs), not ./data.db.
  *
  * Serves each build on port 4399 (CONTENT_TEST_PORT sets another). The cases change the `forms` addresses in src/site.ts
  * for their builds, with a backup beside it, and put it and the folder back on success, failure, Ctrl-C and SIGTERM. Do
@@ -32,10 +32,10 @@ import { copyFileSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { createHarness, text } from "@astronomic/theme-core/scripts/harness.mjs";
 import { modeSwitchCases, runSettings } from "@astronomic/theme-core/scripts/settings.mjs";
+import { seedDemo } from "./lib/demo-db.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const paths = ["/", "/posts", "/posts/welcome", "/about", "/search"];
@@ -275,16 +275,9 @@ const placeholderCases = {
 		return staticCase("live-real-action", { SITE_URL: REAL_SITE }, realFormProblems);
 	},
 	async "emdash-server"() {
-		const source = join(root, "data.db");
-		if (!existsSync(source)) {
-			if (!inRepo) return console.log("skipped: no data.db (run pnpm seed:emdash to check the EmDash server)"), [];
-			return ["no data.db: run pnpm seed:emdash"];
-		}
 		tempDb = mkdtempSync(join(tmpdir(), "starter-settings-db-"));
 		const file = join(tempDb, "data.db");
-		const from = new DatabaseSync(source, { readOnly: true });
-		from.exec(`VACUUM INTO '${file.replaceAll("'", "''")}'`);
-		from.close();
+		seedDemo(file, { quiet: true });
 		const database = { EMDASH_DATABASE_URL: `file:${file}` };
 		const noAddress = { ...database, SITE_URL: "", EMDASH_SITE_URL: "" };
 		const atRealSite = { ...database, SITE_URL: REAL_SITE, EMDASH_SITE_URL: "" };
