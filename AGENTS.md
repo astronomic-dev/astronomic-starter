@@ -57,7 +57,7 @@ Set the public URL with `SITE_URL` (or the `site` line in `astro.config.mjs`) be
 
 ## Using the kit components
 
-- Import parts from `@astronomic/ui/components/<Name>.astro`. Each family has a base part and named variants as their own files: `Hero`, `HeroSplit`, `HeroCentered`, `HeroCover`; `Features`, `FeatureGridSplit`, `FeatureRows`; `CtaBand`, `CtaBandSplit`; `Footer`, `FooterColumns`; and so on. Read the part's `Props` at the top of its file.
+- Import parts from `@astronomic-dev/ui/components/<Name>.astro`. Each family has a base part and named variants as their own files: `Hero`, `HeroSplit`, `HeroCentered`, `HeroCover`; `Features`, `FeatureGridSplit`, `FeatureRows`; `CtaBand`, `CtaBandSplit`; `Footer`, `FooterColumns`; and so on. Read the part's `Props` at the top of its file.
 - Build pages from `Section`, `SectionHead`, `Container`, `Split`, `Prose` and the family parts. To change how a part looks, pick another variant or pass other props. Do not copy a part into `src/components/` to restyle it, and do not write a local component that does what a kit part does.
 - Components take plain props, never CMS objects. Pages get data from `useContent(Astro)` and pass plain values down.
 - Rich text renders through `src/components/RichText.astro`, and content images through `ContentImage.astro`.

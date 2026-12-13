@@ -188,7 +188,7 @@ const cardPath = (path) => (path === "/" ? "/og/card.png" : `/og${path}/card.png
 
 /**
  * The card colors in src/share-card.ts match the kit's light tokens: each `"#hex", // --ui-name` line there is
- * checked against the value of --ui-name in @astronomic/ui/tokens.css (its first, light :root block).
+ * checked against the value of --ui-name in @astronomic-dev/ui/tokens.css (its first, light :root block).
  */
 let coloursChecked = false;
 function cardColourProblems() {
@@ -199,7 +199,7 @@ function cardColourProblems() {
 	const file = new URL("../src/share-card.ts", import.meta.url);
 	if (!existsSync(file)) return ["src/share-card.ts: missing"];
 	const card = readFileSync(file, "utf8");
-	const tokens = readFileSync(fileURLToPath(import.meta.resolve("@astronomic/ui/tokens.css")), "utf8");
+	const tokens = readFileSync(fileURLToPath(import.meta.resolve("@astronomic-dev/ui/tokens.css")), "utf8");
 	const light = tokens.match(/:root\s*\{[^}]*\}/)?.[0] ?? "";
 	const pairs = [...card.matchAll(/"(#[0-9a-fA-F]{3,8})",?\s*\/\/\s*(--ui-[\w-]+)/g)];
 	if (pairs.length !== 4) problems.push(`src/share-card.ts: ${pairs.length} colours named by a token comment (expected 4: bg, fg, muted, accent)`);

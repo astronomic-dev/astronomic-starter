@@ -14,11 +14,13 @@ import {
 	getEmDashEntry,
 	getContentSeo,
 	getMenuWithCacheHint,
+	getRequestContext,
 	getSeoMeta,
 	getSiteSettingsWithCacheHint,
 	getTaxonomyTermsWithCacheHint,
 	getTermsForEntries,
 	type MenuItem as EmDashMenuItem,
+	runWithContext,
 	search,
 	type TaxonomyTerm,
 	type WhereValue,
@@ -84,6 +86,14 @@ export type EmDashHelpers = {
 	/** Every published target of a reference field named in `references`, in the editor's order. */
 	references(field: string): EmDashEntry[];
 	/**
+	 * Runs `load` once for the entries mapped together (one list, one `get`)
+	 * and gives each of them its result, e.g. a roster indexed by slug:
+	 * `h.once("authors", () => authorIndex(h.ctx))`. The next call maps anew
+	 * and loads again, so an edit shows. Name each shared value with its own
+	 * `key`.
+	 */
+	once<T>(key: string, load: () => Promise<T>): Promise<T>;
+	/**
 	 * The request context `map` runs in. Pass it to nested collection calls
 	 * (`other.get(slug, h.ctx)`) so their cache hints reach the route cache.
 	 */
@@ -119,14 +129,26 @@ export type EmDashCollectionOptions<E extends { slug: string }, Q = {}> = {
 	/**
 	 * Reference fields to load, by field slug. `h.reference()` and
 	 * `h.references()` read them. `get` loads them with the entry; `list`
-	 * loads them per entry, in parallel (EmDash 1.1 cannot batch them; see
+	 * loads them per entry, in parallel (EmDash 1.4 cannot batch them; see
 	 * README). At most EmDash's page limit (50) targets per field.
 	 */
 	references?: string[];
+	/**
+	 * Whether a list for `q` (`list`, `slugs`, `count`) loads `references`.
+	 * Default: always. When it answers false, no reference is read and
+	 * `h.reference()` is empty for every entry of that list. So answer false
+	 * only for a query whose entries come without those values in every source
+	 * (the product's model says so), and that `filter` and `sort` need none of
+	 * them for. `get` always loads them.
+	 */
+	needsReferences?(q: Q): boolean;
 };
 
 /** Loaded reference targets, by field slug. */
 type LoadedReferences = Record<string, EmDashEntry[]>;
+
+/** What `h.once` loaded for one mapped set, by key. Never kept longer. */
+type Shared = Map<string, Promise<unknown>>;
 
 /**
  * Plain text of Portable Text blocks. A heading ends a sentence, so it does
@@ -247,6 +269,7 @@ export function emdashCollection<E extends { slug: string }, Q = {}>(
 		entry: EmDashEntry,
 		terms: Record<string, TaxonomyTerm[]>,
 		refs: LoadedReferences,
+		shared: Shared,
 		ctx?: ContentContext,
 		withSeo = false,
 		listNoindex = false,
@@ -278,6 +301,16 @@ export function emdashCollection<E extends { slug: string }, Q = {}>(
 			seo: async () => (withSeo ? seoFor(entry, ctx) : listNoindex ? listSeo(entry, ctx) : undefined),
 			reference: (field) => targets(field)[0],
 			references: (field) => [...targets(field)],
+			once<T>(key: string, load: () => Promise<T>) {
+				const known = shared.get(key) as Promise<T> | undefined;
+				if (known) return known;
+				// Kept before `load` runs, so a throw that comes at once is shared too.
+				const loaded = Promise.resolve().then(load);
+				// A `map` may await it later: it still gets the error, and one that comes first is not "unhandled".
+				loaded.catch(() => {});
+				shared.set(key, loaded);
+				return loaded;
+			},
 			ctx,
 		};
 	}
@@ -304,7 +337,7 @@ export function emdashCollection<E extends { slug: string }, Q = {}>(
 		: undefined;
 
 	/**
-	 * Reference targets for many entries. EmDash 1.1 has no batched form:
+	 * Reference targets for many entries. EmDash (1.4 too) has no batched form:
 	 * `getEmDashCollection` takes no `references` option and refuses reference
 	 * fields in `where`/`orderBy` (their links are not stored on the entry). So
 	 * this runs one `getEmDashEntry(name, slug, { references })` per entry, all
@@ -330,41 +363,48 @@ export function emdashCollection<E extends { slug: string }, Q = {}>(
 		return Object.fromEntries(referenceFields.map((field) => [field, (pages[field]?.entries ?? []) as EmDashEntry[]]));
 	}
 
-	function filter(q: Q & PageQuery = {} as Q & PageQuery): CollectionFilter {
+	function filter(q: Q & PageQuery = {} as Q & PageQuery, page: PageQuery = {}): CollectionFilter {
 		const where = Object.fromEntries(
 			Object.entries(opts.where?.(q) ?? {}).filter(([, v]) => v !== undefined),
 		) as Record<string, WhereValue>;
 		return {
 			...(opts.orderBy ? { orderBy: opts.orderBy(q) } : {}),
 			...(Object.keys(where).length ? { where } : {}),
-			...(q.limit ? { limit: q.limit } : {}),
-			...(q.offset ? { offset: q.offset } : {}),
+			...(page.limit ? { limit: page.limit } : {}),
+			...(page.offset !== undefined ? { offset: page.offset } : {}),
 		};
 	}
 
-	async function query(q: (Q & PageQuery) | undefined, ctx: ContentContext | undefined, what: string) {
-		const result = await getEmDashCollection(name, filter(q));
+	/** Every entry that matches `q`, or one `page` of them. */
+	async function query(q: (Q & PageQuery) | undefined, ctx: ContentContext | undefined, what: string, page?: PageQuery) {
+		const result = await getEmDashCollection(name, filter(q, page));
 		if (result.error) fail(`${name}.${what}`, result.error);
 		ctx?.cache(result.cacheHint);
 		return result;
 	}
 
-	/** Maps raw entries. Terms and references load in batches first. */
-	/** `listNoindex`: the query asked for `seo: true`, so `h.seo()` loads each entry's noindex. */
-	async function mapEntries(entries: EmDashEntry[], ctx: ContentContext | undefined, listNoindex = false): Promise<E[]> {
+	/**
+	 * Maps the raw entries of a list for `q`. Terms and references load first.
+	 * With `seo: true` in the query, `h.seo()` loads each entry's noindex.
+	 */
+	async function mapEntries(entries: EmDashEntry[], q: (Q & PageQuery) | undefined, ctx: ContentContext | undefined): Promise<E[]> {
+		const wanted = (q ?? {}) as Q & PageQuery;
+		const withReferences = opts.needsReferences?.(wanted) ?? true;
+		const shared: Shared = new Map();
 		// EmDash usually folds terms into the list query. If it did not, load each taxonomy in one batch.
 		const missing = taxonomies.length > 0 && entries.some((e) => !e.data.terms);
 		const ids = entries.map((e) => e.data.id);
 		const [batched, refs] = await Promise.all([
 			missing ? Promise.all(taxonomies.map((tax) => getTermsForEntries(name, ids, tax))) : Promise.resolve([]),
-			loadReferences(entries, ctx),
+			withReferences ? loadReferences(entries, ctx) : [],
 		]);
+		// Async, so a `map` that throws at once does not leave another entry's promise unwatched.
 		return Promise.all(
-			entries.map((entry, n) => {
+			entries.map(async (entry, n) => {
 				const terms = missing
 					? Object.fromEntries(taxonomies.map((tax, i) => [tax, batched[i]?.get(entry.data.id) ?? []]))
 					: (entry.data.terms ?? {});
-				return opts.map(entry, helpers(entry, terms, refs[n] ?? {}, ctx, false, listNoindex));
+				return opts.map(entry, helpers(entry, terms, refs[n] ?? {}, shared, ctx, false, Boolean(wanted.seo)));
 			}),
 		);
 	}
@@ -377,7 +417,7 @@ export function emdashCollection<E extends { slug: string }, Q = {}>(
 		const wanted = (q ?? {}) as Q;
 		const { limit: _l, offset: _o, ...rest } = wanted as Q & PageQuery;
 		const result = await query(rest as Q & PageQuery, ctx, what);
-		const items = await mapEntries(result.entries as EmDashEntry[], ctx, Boolean((wanted as PageQuery).seo));
+		const items = await mapEntries(result.entries as EmDashEntry[], wanted as Q & PageQuery, ctx);
 		const kept = opts.filter ? items.filter((e) => opts.filter!(e, wanted)) : items;
 		if (opts.sort) kept.sort((a, b) => opts.sort!(a, b, wanted));
 		return kept;
@@ -392,8 +432,15 @@ export function emdashCollection<E extends { slug: string }, Q = {}>(
 				const end = q?.limit === undefined ? total : offset + q.limit;
 				return { items: items.slice(offset, end), hasMore: end < total, total };
 			}
-			const result = await query(q, ctx, "list");
-			const items = await mapEntries(result.entries as EmDashEntry[], ctx, Boolean(q?.seo));
+			// EmDash reads a limit of 0 as no limit. Ask for one entry instead, only to know whether there is one. With
+			// an offset, 0 too, it reads just that one; without, it rounds a small limit up to 10 to share the read.
+			if (q?.limit === 0) {
+				const { entries } = await query(q, ctx, "list", { limit: 1, offset: q.offset ?? 0 });
+				return { items: [], hasMore: entries.length > 0 };
+			}
+			// No offset of 0 here, so small first pages can share that read.
+			const result = await query(q, ctx, "list", { limit: q?.limit, offset: q?.offset || undefined });
+			const items = await mapEntries(result.entries as EmDashEntry[], q, ctx);
 			const hasMore = q?.limit ? (result.hasMore ?? Boolean(result.nextCursor)) : false;
 			return { items, hasMore };
 		},
@@ -404,7 +451,7 @@ export function emdashCollection<E extends { slug: string }, Q = {}>(
 			ctx?.cache(result.cacheHint satisfies CacheHint);
 			if (!result.entry) return undefined;
 			const entry = result.entry as EmDashEntry;
-			return opts.map(entry, helpers(entry, entry.data.terms ?? {}, attached(entry), ctx, true));
+			return opts.map(entry, helpers(entry, entry.data.terms ?? {}, attached(entry), new Map(), ctx, true));
 		},
 		// EmDash has no slug-only or count query; one unpaged query is the cheapest.
 		// `filter` and `sort` need mapped entries, so then every match is mapped
@@ -430,6 +477,73 @@ export type EmDashSiteOptions = {
 };
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
+
+/** EmDash's search hit as a `SearchHit`: the snippet as plain text. Undefined for a hit with no slug. */
+function toHit(hit: { collection: string; slug?: string | null; title?: string | null; snippet?: string | null }, href: (collection: string, slug: string) => string): SearchHit | undefined {
+	if (!hit.slug) return undefined;
+	return {
+		collection: hit.collection,
+		slug: hit.slug,
+		title: hit.title ?? hit.slug,
+		excerpt: hit.snippet?.replace(/<[^>]+>/g, "").replace(/&(amp|lt|gt|quot|#39);/g, (m) => ENTITIES[m] ?? m),
+		href: href(hit.collection, hit.slug),
+	};
+}
+
+export type EmDashSearchOptions = {
+	collections: string[];
+	href(collection: string, slug: string): string;
+	/** Whether a hit counts (a published entry with a page, not hidden from search engines). Default: every hit. */
+	keep?(hit: SearchHit): boolean;
+	/** How many kept hits to return (default 20, EmDash's own page size). */
+	limit?: number;
+	/** The most native pages to read (default 10), so a query that matches thousands of dropped entries still ends. */
+	maxPages?: number;
+};
+
+/** emdashSearch's hits; `truncated` is true when it stopped at `maxPages` with EmDash's hits not yet run out. */
+export type EmDashSearchHits = SearchHit[] & { truncated?: boolean };
+
+/**
+ * EmDash's full-text search, filtered before it is cut: it reads EmDash's hits a page at a time (its cursor) until
+ * `limit` hits pass `keep` or the hits run out, so hits that drop out (noindex, no page) never push a kept one off
+ * the list. Hits keep EmDash's order. It reads at most `maxPages` pages: where it stops there with fewer than `limit`
+ * kept and more hits left, the result is marked `truncated` and a warning is logged (a kept hit further on is missed).
+ */
+export async function emdashSearch(q: string, opts: EmDashSearchOptions): Promise<EmDashSearchHits> {
+	const limit = opts.limit ?? 20;
+	const maxPages = opts.maxPages ?? 10;
+	const out: EmDashSearchHits = [];
+	let cursor: string | undefined;
+	let more = false;
+	for (let page = 0; page < maxPages && out.length < limit; page++) {
+		const { items, nextCursor } = await search(q, { collections: opts.collections, limit, ...(cursor ? { cursor } : {}) });
+		for (const item of items) {
+			const hit = toHit(item, opts.href);
+			if (hit && (opts.keep?.(hit) ?? true)) out.push(hit);
+			if (out.length === limit) break;
+		}
+		more = !!nextCursor && items.length > 0;
+		if (!more) break;
+		cursor = nextCursor;
+	}
+	if (more && out.length < limit) {
+		out.truncated = true;
+		console.warn(`[astronomic] emdashSearch: stopped after ${maxPages} pages of EmDash hits with ${out.length} of ${limit} kept; later hits were not read.`);
+	}
+	return out;
+}
+
+/**
+ * Runs `read` as a visitor would, with no edit mode and no preview, so EmDash serves published revisions only (its
+ * lists and entries serve an editor's drafts otherwise). For reads whose output a visitor may also get, such as a
+ * search list. The reads get a request cache of their own, so no draft is shared either way.
+ */
+export function publishedReads<T>(read: () => Promise<T>): Promise<T> {
+	const ctx = getRequestContext();
+	if (!ctx || (!ctx.editMode && ctx.preview === undefined)) return read();
+	return runWithContext({ ...ctx, editMode: false, preview: undefined }, read);
+}
 
 /** Settings, menus, taxonomies and (optionally) search from EmDash. */
 export function emdashSite(opts: EmDashSiteOptions = {}): SiteParts<SiteSettings> {
@@ -470,16 +584,8 @@ export function emdashSite(opts: EmDashSiteOptions = {}): SiteParts<SiteSettings
 	if (searchOpts) {
 		parts.search = async (q): Promise<SearchHit[]> => {
 			const { items } = await search(q, { collections: searchOpts.collections, limit: searchOpts.limit });
-			// Hits without a slug are dropped after `limit` applies, so a caller may get fewer.
-			return items
-				.filter((hit) => hit.slug)
-				.map((hit) => ({
-					collection: hit.collection,
-					slug: hit.slug as string,
-					title: hit.title ?? (hit.slug as string),
-					excerpt: hit.snippet?.replace(/<[^>]+>/g, "").replace(/&(amp|lt|gt|quot|#39);/g, (m) => ENTITIES[m] ?? m),
-					href: searchOpts.href(hit.collection, hit.slug as string),
-				}));
+			// Hits without a slug are dropped after `limit` applies, so a caller may get fewer (`emdashSearch` does not).
+			return items.flatMap((hit) => toHit(hit, searchOpts.href) ?? []);
 		};
 	}
 	return parts;

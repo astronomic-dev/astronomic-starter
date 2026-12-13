@@ -1,5 +1,9 @@
 # Astronomic Starter
 
+[![The Starter demo home page: the heading “Build your next site with Astronomic UI” beside a preview of the parts, a “Works with” strip, and the features below](.github/hero.webp)](https://astronomic.dev/themes/starter)
+
+Screenshots, docs and the live demo at [astronomic.dev/themes/starter](https://astronomic.dev/themes/starter).
+
 A free Astro + EmDash starter for a small product site, with a blog and guides. It is built from the free parts of Astronomic UI, in its default look.
 
 Content comes from Markdown files in `content/` by default. EmDash is supported as a second source; switch in `astro.config.mjs` (`contentSource(...)`).
@@ -164,3 +168,11 @@ The cards are drawn with `satori` and `@resvg/resvg-js`. Keep both in the site's
 MIT. See `LICENSE`.
 
 Parts of this starter come from the EmDash starter template. See `LICENSE-EMDASH`.
+
+## More from Astronomic
+
+- [Astronomic UI](https://astronomic.dev/ui): free Astro components and sections on one set of tokens.
+- [Astronomic Search](https://astronomic.dev/plugins/search): free, typo-tolerant site search for Astro.
+- [Vesper](https://astronomic.dev/themes/vesper): a free Astro theme for a personal blog and portfolio.
+- [wp-esc](https://astronomic.dev/learn/wordpress): plan a move from WordPress to Astro or EmDash.
+- [All Astronomic themes](https://astronomic.dev/themes)

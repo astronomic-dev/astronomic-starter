@@ -991,7 +991,7 @@
 								{
 									"_type": "span",
 									"_key": "guides-build-a-page-13",
-									"text": "@astronomic/ui",
+									"text": "@astronomic-dev/ui",
 									"marks": [
 										"code"
 									]

@@ -10,7 +10,7 @@ import type { PublicPage } from "./utils/public-pages";
 import geist from "./assets/fonts/geist-latin-600.woff?inline";
 
 /**
- * The kit's light tokens from @astronomic/ui/tokens.css (an image cannot read CSS variables). If you change a token
+ * The kit's light tokens from @astronomic-dev/ui/tokens.css (an image cannot read CSS variables). If you change a token
  * or add a preset, change these too; the content tests check them against tokens.css.
  */
 const colors: ShareLook["colors"] = {

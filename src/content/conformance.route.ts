@@ -5,7 +5,7 @@ import { checkAdapter, type ContentAdapter } from "@astronomic/content";
 import { reservedRoutes, sortProblems } from "@astronomic/theme-core/conformance";
 import { compareTerms } from "@astronomic/theme-core/content";
 import type { Model, PostQuery, Settings } from "./model";
-import { checks, guideProblems, SITE_ROUTES } from "./conformance";
+import { checks, guideProblems, seriesFilterProblems, SITE_ROUTES } from "./conformance";
 import { compareGuides, comparePages, comparePosts, compareSeries } from "./rules";
 
 export const GET: APIRoute = async () => {
@@ -24,7 +24,7 @@ export const GET: APIRoute = async () => {
 	problems.push(...sortProblems("series", series, compareSeries));
 	problems.push(...sortProblems("guides", guides, compareGuides));
 	for (const s of series) problems.push(...sortProblems(`guides (series ${s.slug})`, (await c.guides.list({ series: s.slug }, ctx)).items, compareGuides));
-	problems.push(...guideProblems(guides, series));
+	problems.push(...guideProblems(guides, series), ...(await seriesFilterProblems(c.guides, guides, series)));
 	for (const sort of ["date-desc", "date-asc", "title"] as const) {
 		const q: PostQuery = { sort };
 		problems.push(...sortProblems(`posts (${sort})`, (await c.posts.list(q, ctx)).items, (a, b) => comparePosts(a, b, q)));

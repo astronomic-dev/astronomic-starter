@@ -11,9 +11,9 @@
  * `dark:` variant: dark mode swaps token values in tokens.css.
  */
 @import "tailwindcss";
-@import "@astronomic/ui/tokens.css";
+@import "@astronomic-dev/ui/tokens.css";
 @import "./fonts.css";
-@import "@astronomic/ui/theme.css";
+@import "@astronomic-dev/ui/theme.css";
 
 /* The look. Minimal (Geist, ink and grays) is the default and needs no line.
    For another look, uncomment ONE of the lines below (remove its slash-star marks). */
@@ -23,8 +23,8 @@
 /* @import "./looks/soft.css"; */
 /* @import "./looks/ink.css"; */
 
-/* Generate classes used by @astronomic/ui components (workspace symlink). */
-@source "../../node_modules/@astronomic/ui/src";
+/* Generate classes used by @astronomic-dev/ui components (workspace symlink). */
+@source "../../node_modules/@astronomic-dev/ui/src";
 /* And by @astronomic/theme-core parts (the search form). */
 @source "../../node_modules/@astronomic/theme-core/src";
 

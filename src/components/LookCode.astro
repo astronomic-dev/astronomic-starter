@@ -13,7 +13,7 @@ interface Props {
 
 const { class: className } = Astro.props;
 const { file, example } = home.look;
-const lines = ['@import "tailwindcss";', '@import "@astronomic/ui/tokens.css";', '@import "./fonts.css";', '@import "@astronomic/ui/theme.css";', "", "/* The look: turn one line on. */"];
+const lines = ['@import "tailwindcss";', '@import "@astronomic-dev/ui/tokens.css";', '@import "./fonts.css";', '@import "@astronomic-dev/ui/theme.css";', "", "/* The look: turn one line on. */"];
 ---
 
 <figure data-look-code class:list={["m-0 grid min-w-0 overflow-hidden rounded-card border-card border-solid border-border bg-surface", className]}>

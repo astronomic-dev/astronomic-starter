@@ -1,18 +1,18 @@
 ---
 import { Font } from "astro:assets";
-import NavbarSimple from "@astronomic/ui/components/NavbarSimple.astro";
-import { systemLinks } from "@astronomic/ui/system/link";
+import NavbarSimple from "@astronomic-dev/ui/components/NavbarSimple.astro";
+import { systemLinks } from "@astronomic-dev/ui/system/link";
 import { searchKind, useContent } from "~/content";
 import ContentImage from "../components/ContentImage.astro";
 import "../styles/global.css";
 // Kept after the stylesheet, as the import order was before, so the head output stays the same.
-import ModeToggle from "@astronomic/ui/components/ModeToggle.astro";
-import { modeScript } from "@astronomic/ui/lib/mode.ts";
+import ModeToggle from "@astronomic-dev/ui/components/ModeToggle.astro";
+import { modeScript } from "@astronomic-dev/ui/lib/mode.ts";
 import SearchForm from "@astronomic/theme-core/components/SearchForm.astro";
 import SearchIndex from "@astronomic/theme-core/components/SearchIndex.astro";
-import FooterColumns from "@astronomic/ui/components/FooterColumns.astro";
-import { cn } from "@astronomic/ui/lib/cn.ts";
-import { footerLink } from "@astronomic/ui/lib/footer.ts";
+import FooterColumns from "@astronomic-dev/ui/components/FooterColumns.astro";
+import { cn } from "@astronomic-dev/ui/lib/cn.ts";
+import { footerLink } from "@astronomic-dev/ui/lib/footer.ts";
 import SeoHead from "@astronomic/theme-core/components/SeoHead.astro";
 import { currentPath, isCurrentPath } from "@astronomic/theme-core/routes";
 import { pageMeta } from "@astronomic/theme-core/seo";
@@ -79,7 +79,7 @@ const page = pageMeta({
 /** True when `href` is the current page or a section that contains it. */
 const isCurrent = (href: string) => isCurrentPath(here, href);
 
-/** Primary menu mapped to the @astronomic/ui NavbarSimple `links` shape. */
+/** Primary menu mapped to the @astronomic-dev/ui NavbarSimple `links` shape. */
 const navLinks = menu.map((item) => ({
 	label: item.label,
 	href: item.href,

@@ -4,11 +4,11 @@
  * PostGrid cards (each with its cover photo, through KitImage), and the kit Pagination. Shared by /posts, /posts/page/<n>, /category/<slug> and /tag/<slug>, and
  * shown on /system/sections. Plain props only.
  */
-import ArticleHeader from "@astronomic/ui/components/ArticleHeader.astro";
-import Container from "@astronomic/ui/components/Container.astro";
-import FilterNav, { type FilterItem } from "@astronomic/ui/components/FilterNav.astro";
-import Pagination from "@astronomic/ui/components/Pagination.astro";
-import PostGrid from "@astronomic/ui/components/PostGrid.astro";
+import ArticleHeader from "@astronomic-dev/ui/components/ArticleHeader.astro";
+import Container from "@astronomic-dev/ui/components/Container.astro";
+import FilterNav, { type FilterItem } from "@astronomic-dev/ui/components/FilterNav.astro";
+import Pagination from "@astronomic-dev/ui/components/Pagination.astro";
+import PostGrid from "@astronomic-dev/ui/components/PostGrid.astro";
 import type { Post } from "~/content";
 import { postItem } from "../utils/posts";
 import KitImage from "./KitImage.astro";

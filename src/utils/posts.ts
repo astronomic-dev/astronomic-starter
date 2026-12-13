@@ -1,5 +1,5 @@
 /** A post as the kit's posts family wants it, and the term links. */
-import type { PostItem } from "@astronomic/ui/components/PostCard.astro";
+import type { PostItem } from "@astronomic-dev/ui/components/PostCard.astro";
 import type { Post, Term } from "~/content";
 
 export const postHref = (slug: string) => `/posts/${slug}`;

@@ -1,4 +1,4 @@
-# @astronomic/ui
+# @astronomic-dev/ui
 
 Restylable Astro components driven by semantic `--ui-*` tokens. Use only token-based classes, and never the `dark:` variant: dark mode swaps the token values.
 
@@ -12,18 +12,18 @@ In the site's main CSS file:
 
 ```css
 @import "tailwindcss";
-@import "@astronomic/ui/tokens.css";
-@import "@astronomic/ui/theme.css";
-@import "@astronomic/ui/presets/soft.css"; /* optional: a preset, after tokens.css */
+@import "@astronomic-dev/ui/tokens.css";
+@import "@astronomic-dev/ui/theme.css";
+@import "@astronomic-dev/ui/presets/soft.css"; /* optional: a preset, after tokens.css */
 
 /* Tailwind skips node_modules, so point it at the component source.
    The path is relative to this CSS file (here: src/styles/global.css). */
-@source "../../node_modules/@astronomic/ui/src";
+@source "../../node_modules/@astronomic-dev/ui/src";
 ```
 
 Without the `@source` line the components render unstyled.
 
-Without a preset you get the default look, Minimal. The presets in `@astronomic/ui/presets/`:
+Without a preset you get the default look, Minimal. The presets in `@astronomic-dev/ui/presets/`:
 
 | Preset | File | Fonts | Fontsource packages |
 | --- | --- | --- | --- |
@@ -48,9 +48,9 @@ Import by path:
 
 ```astro
 ---
-import Button from "@astronomic/ui/components/Button.astro";
-import Card from "@astronomic/ui/components/Card.astro";
-import Navbar from "@astronomic/ui/components/Navbar.astro";
+import Button from "@astronomic-dev/ui/components/Button.astro";
+import Card from "@astronomic-dev/ui/components/Card.astro";
+import Navbar from "@astronomic-dev/ui/components/Navbar.astro";
 ---
 ```
 
@@ -71,11 +71,11 @@ import Navbar from "@astronomic/ui/components/Navbar.astro";
 | `SearchClassic.astro` | the shell's props but the ones for recipes: a panel near the top, centered, from a dialog 40rem wide, full screen below that; filter rows with quiet labels, results under quiet group labels with counts, a breadcrumb over each page title, a page's matching sections indented under it on a hairline rail | — |
 | `SearchButton.astro` | `index?`, `types?`, `group?` (must match a Search dialog on the page), `href?` (where it goes with no JavaScript, and where "See all results" goes; default `/search` under the base), `main?` (the page's main button: the shortcut opens its dialog and focus returns to it; default the first), `label?` (the icon button's name, default "Search"), `openText?` (visible words: the button draws as a field with the icon, the words and the shortcut's key hint, and the words name it), `tone` (`page` \| `band`, as on Button), `class`. A real link to the search page | — |
 | `SearchPage.astro` | `index?`, `types?`, `headingTag` (the results' title level, default `h2`; grouped results put the group's label at this level and the titles one below), `strings?` (the site's words plus the page's own: `label`, `submit`, `showMore`, `moreShown`), `class`, `formClass` (the box and its button), `listClass` (the box around the results). The full search page, on the same controller, with the query, type and filters in the URL | — |
-| `Navbar.astro` | `links: { label, href, current?, target?, index?, badge? }[]` (`index`: a section number before the label, `[data-nav-index]`; `badge`: a short tag after it, such as "Beta", `[data-nav-badge]`), `actions?: { label, href, variant?, size? }[]` (`size` sets the desktop button, default `"sm"`), `label` (nav name, default `"Main"`), `menuTitle` (mobile menu title, default `"Menu"`), `menuText` (visible words on the menu's open button, such as "Menu": a bordered pill in the bar's colors in place of the icon button; MobileMenu's `openText`; off by default), `menuPanel` (`"drawer"`, default, or `"card"`: MobileMenu's `panel`), `class`, `contentClass` (inner row, e.g. max width), `linksClass` (desktop link list layout: gap, type size), `linkStyle` (`"plain"`, default, or `"rule"`: a 2px bottom rule on hover and on the current page), `collapse` (`"md"`, default, or `"lg"`: the fold point below which the links fold into the menu, 768 or 1024 pixels unless the theme sets `--breakpoint-nav-md` or `--breakpoint-nav-lg`), `sticky` (stays at the top as the page scrolls), `floating` (inset, with the card corners, edge and shadow), `shrink` (with `floating`: narrows to its content, centered, once the page scrolls; implies `sticky`), `roll` (each link label, in the bar and in the menu, rolls on hover and keyboard focus; off by default; see Rolling links); for recipes: `areaOrder` (`brand-links-end`, default, \| `links-brand-end` \| `brand-end-links`: the markup order of the three areas, so Tab follows the layout), `brandClass?`, `endClass?` | `brand`, `actions`, `utilities`, `menu` |
-| `NavbarSimple.astro` | the shell's props but the four for recipes: the brand, the links right after it, the actions and utilities at the end | `brand`, `actions`, `utilities`, `menu` |
-| `NavbarCentered.astro` | the same: the brand at the start, the links centered between it and the end group | `brand`, `actions`, `utilities`, `menu` |
-| `NavbarStacked.astro` | the same: the brand and the end group on top, the links on a row under a hairline (one row below the fold point) | `brand`, `actions`, `utilities`, `menu` |
-| `NavbarBrandCenter.astro` | the same: the links at the start, the brand in the middle, the end group at the end (the brand first below the fold point) | `brand`, `actions`, `utilities`, `menu` |
+| `Navbar.astro` | `links: { label, href, current?, target?, index?, badge? }[]` (`index`: a section number before the label, `[data-nav-index]`; `badge`: a short tag after it, such as "Beta", `[data-nav-badge]`), `actions?: { label, href, variant?, size? }[]` (`size` sets the desktop button, default `"sm"`), `label` (nav name, default `"Main"`), `menuTitle` (mobile menu title, default `"Menu"`), `menuText` (visible words on the menu's open button, such as "Menu": a bordered pill in the bar's colors in place of the icon button; MobileMenu's `openText`; off by default), `openLabel` (the icon-only open button's name, default "Open menu"; not used with `menuText`), `closeLabel` (the panel's close button name, default "Close menu"), `menuPanel` (`"drawer"`, default, or `"card"`: MobileMenu's `panel`), `class`, `contentClass` (inner row, e.g. max width), `linksClass` (desktop link list layout: gap, type size), `linkStyle` (`"plain"`, default, or `"rule"`: a 2px bottom rule on hover and on the current page), `collapse` (`"md"`, default, or `"lg"`: the fold point below which the links fold into the menu, 768 or 1024 pixels unless the theme sets `--breakpoint-nav-md` or `--breakpoint-nav-lg`), `sticky` (stays at the top as the page scrolls), `floating` (inset, with the card corners, edge and shadow), `shrink` (with `floating`: narrows to its content, centered, once the page scrolls; implies `sticky`), `roll` (each link label, in the bar and in the menu, rolls on hover and keyboard focus; off by default; see Rolling links); for recipes: `areaOrder` (`brand-links-end`, default, \| `links-brand-end` \| `brand-end-links`: the markup order of the three areas, so Tab follows the layout), `brandClass?`, `endClass?` | `brand`, `lead` (first in the end group: controls that should not end the bar, such as search and a light and dark switch), `emergency` (next: an emergency line, such as a PhoneLink with `urgent`), `actions`, `utilities`, `menu` |
+| `NavbarSimple.astro` | the shell's props but the four for recipes: the brand, the links right after it, the actions and utilities at the end | `brand`, `lead`, `emergency`, `actions`, `utilities`, `menu` |
+| `NavbarCentered.astro` | the same: the brand at the start, the links centered between it and the end group | `brand`, `lead`, `emergency`, `actions`, `utilities`, `menu` |
+| `NavbarStacked.astro` | the same: the brand and the end group on top, the links on a row under a hairline (one row below the fold point) | `brand`, `lead`, `emergency`, `actions`, `utilities`, `menu` |
+| `NavbarBrandCenter.astro` | the same: the links at the start, the brand in the middle, the end group at the end (the brand first below the fold point) | `brand`, `lead`, `emergency`, `actions`, `utilities`, `menu` |
 | `MobileMenu.astro` | `links`, `actions?`, `label?`, `title?` (visible title, default `label`), `openLabel?`, `openText?` (visible words on the open button, such as "Menu": a bordered pill, the secondary look on the same tone, with no icon; the words name it, so `openLabel` is not used; a 44px box on touch; off by default), `closeLabel?` (default "Close menu"), `tone?` (`page` or `band`: the surface the open button sits on; the panel is always the page surface), `class?` (the open button), `roll?` (each link label rolls on hover and keyboard focus; the Navbar passes its own), `panel?` (`"drawer"`, default, a full-height panel from the end; or `"card"`, a floating card just under the bar and as wide as it, with the card corners: it lines up with the closest `data-menu-anchor` around the open button, else its closest `<nav>`, else opens under the button 1rem in from the sides) | default (below the actions in the panel) |
 | `PhoneLink.astro` | `number` (required: the number as the page shows it; the link calls it through `telHref`), `icon: IconComponent` (required; decoration), `label?` (small words over the number, "Call us"), `text?` (shorter visible words in place of the number, "24/7"; the number stays in the name), `urgent?` (the icon in an accent mark, for an emergency line), `iconOnlyBelow?` (`md` \| `lg` \| `nav-phone`: below it only a 44px round icon link shows, the same name; `nav-phone` is the bar phone's own fold point, `--breakpoint-nav-phone`), `tone?` (`page` default \| `band`: on the Navbar's bar or a band), `class?` | |
 | `Testimonials.astro` | `tone?` (`page` default \| `inverse`: on `Panel tone="inverse"`, the heading, lead and mark in the inverse colors and its focus ring on the root; the recipes pass it to each quote), `heading?` (without it, a plain `<div>` around the quotes: no section, no header), `text?`, `headingTag` (`h2` default \| `h3` \| `h4`); for recipes: `align?` (`start` \| `center`, the header), `list?` (default `true`, the quotes in one `<ul role="list">`; `false` for one quote, in a plain `<div>`), `contentClass?`, `headerClass?`, `listClass?` (the list's layout and gap; the shell sets no gap) | `eyebrow` (only with a heading), default (`<li class="grid min-w-0">`s, each with a `Testimonial`: so a card fills its row and shrinks with its column; one `Testimonial` when `list` is `false`) |
@@ -204,7 +204,7 @@ import Navbar from "@astronomic/ui/components/Navbar.astro";
 - Layout helpers: `Section`, `Stack`, `Grid` and `Split` space by the spacing roles (`--ui-space-section`, `--ui-space-block`, `--ui-space-item`, optional, default multiples of `--ui-space`), so every page has one rhythm that the preset sets; `Container`'s side padding follows `--ui-space`. None is a `@container`, and `Grid` and `Split` lay out by their own width with no media or container query. `Split` sits side by side while it is at least 40rem wide and stacks below that, by its own width, so it also works in a narrow column; `reverse` changes only where the sides show, never the reading order. A breaking change: the `gap` value `block` is now `blocks` (`gap="blocks"`, the default), and the spacing classes `gap-block`, `mt-block-item` and the rest are now `gap-blocks`, `mt-blocks-item` and so on; the token `--ui-space-block` keeps its name.
 - Landing rhythm (2026-10-22): what a calm landing page needs, by default. Section headings (`SectionHead`, so every section shell) take the `section` role, a step under `title`, so a hero heading stays well above them; `CtaBand` keeps `title`, the page's closing statement. A theme that wants the old title-size section heads sets one line, `--ui-type-section: var(--ui-type-title);`; to keep the title's leading too (1, where the section role has 1.1), add `--text-section--line-height: 1;` in the theme's own `@theme` after `theme.css` (Lodestar sets both). The default section space grows with the screen (64px on a phone, 128px on a wide one in Minimal); a preset or theme that sets `--ui-space-section` keeps its own. `HeroCover` and Pro's `ArticleHeaderCover` pad the cover with `p-group` from a 48rem box (64px by default, the same as before), never `p-section`, which may be very wide. Also new: `Section`'s `tone="surface-2"` for a light band, `cols` on `FeatureGridIcons` and `FeatureGridCards`, the marker on a path in `StepsColumns` (it was a hairline over a large number, the stats look), and `Eyebrow`, a plain label above a heading. A breaking change, by look only: a site that used `StepsColumns` sees the new marker; `StepsList` is unchanged.
 - `Hero` is the hero family's shell: a `<section>` named by its heading, with the order eyebrow, heading, subtitle (the `lead` role), actions, the default slot, then the media block, which it leaves out when the `media` slot renders empty. The space is tiered by the spacing roles: `item` from the eyebrow to the heading, `blocks` to the subtitle, `blocks` plus `item` (`mt-blocks-item`) to the actions, `blocks` to the default slot, and `group` (`gap-group`, twice `blocks`) from the text to the media block when they stack; side by side they sit `blocks` apart. It is a named container (`hero`) for the recipes' queries; the text block is one too (`hero-text`), at its column's full width, so the display heading sizes to its column. `HeroSplit` and `HeroCentered` are recipes built on it; with no image each is the text alone. Side by side, `HeroSplit`'s heading takes `text-display-split` (`--ui-type-display-split`): the same ends as `text-display` on a steeper slope, so the heading in the narrower column does not shrink when the image moves beside it. `HeroCover` sets the text on its image with `tone="image"`: the image fills the hero under a scrim (a `bg-scrim/20` veil and `scrim-rise` on the reading box), so the text reads at 4.5:1 on any image; under `tone="image"` the shell passes `tone="image"` to the action Buttons (scrim-fg colors that read on any image), gives every focusable element in the text block the `focus-on-image` ring, a scrim-fg outline on a scrim edge, and underlines a plain link (one with no class) there. There is no media slot; the image is always the cover. To go edge to edge, place it outside the `Container`. A breaking change: `Hero` used to take an `image` prop and an `image` slot; use `HeroSplit` for that layout, with `image` or `slot="media"`.
-- `Navbar` is the navbar family's shell: the `<header>` and its `<nav>` landmark named by `label`, the fold point (`collapse`) and the `MobileMenu`. The nav holds, in order, the brand, the link list, one end group with the actions (hidden below the fold point) and the utilities (shown at every width), then the menu button. `NavbarSimple`, `NavbarCentered`, `NavbarStacked` and `NavbarBrandCenter` are recipes built on it; each sets only the layout and passes the rest on. `sticky` keeps the bar at the top (`z-30`, under the open menu), and the kit gives the page `scroll-padding-top` (`theme.css`, keyed on the header's `data-nav-sticky`), so in-page jumps and focused elements land below the bar; set `--ui-nav-offset` for a taller bar. A sticky box of your own under the bar takes `top-nav-inset`, which reads the same inset. `NavbarStacked` puts the end group before the links in the markup and `NavbarBrandCenter` the links before the brand, so the Tab order follows each layout. `floating` insets the bar with the card corners, edge and shadow and no bottom rule; with `sticky` it sticks with that gap above it, and the page beside it still takes clicks. `shrink` (with `floating`; it implies `sticky`) narrows the bar once the page scrolls past a few pixels: above the fold point the `<nav>` takes the width its content needs (the brand, the links and the actions, with only the nav's gap between them), centered, and widens again at the top. The header's height never changes, so the page under it does not move. A small script (`NavShrink.astro`, `lib/nav-shrink.ts`, rendered only for a bar with `shrink`) marks the header `data-nav-shrunk` and animates the width by measuring it, so it works in every current browser; the narrow width and its transition are inline styles the script sets, so a site whose bars never shrink ships no CSS for it; under reduced motion and under the calm setting (`data-motion="calm"`, decision 0018) it switches with no animation, as it does for a scroll the reader did not make (a page reopened scrolled down); a scroll after the reader's wheel, touch, key or pointer press animates even while the page is still loading; and without the script the bar stays sticky at its normal width. Without `floating` it does nothing. A breaking change: `Navbar` used to take `linksAlign`; use `NavbarCentered` for centered links, and `NavbarSimple` for the old default. A breaking change: `outline-on-band-accent` is gone; put `focus-on-band` on the wrapper (the Navbar's header and the Footer have it), which reaches inputs too.
+- `Navbar` is the navbar family's shell: the `<header>` and its `<nav>` landmark named by `label`, the fold point (`collapse`) and the `MobileMenu`. The nav holds, in order, the brand, the link list, one end group with the lead slot, the emergency slot, the phone, the actions (hidden below the fold point) and the utilities (all but the actions shown at every width), then the menu button. `NavbarSimple`, `NavbarCentered`, `NavbarStacked` and `NavbarBrandCenter` are recipes built on it; each sets only the layout and passes the rest on. `sticky` keeps the bar at the top (`z-30`, under the open menu), and the kit gives the page `scroll-padding-top` (`theme.css`, keyed on the header's `data-nav-sticky`), so in-page jumps and focused elements land below the bar; set `--ui-nav-offset` for a taller bar. A sticky box of your own under the bar takes `top-nav-inset`, which reads the same inset. `NavbarStacked` puts the end group before the links in the markup and `NavbarBrandCenter` the links before the brand, so the Tab order follows each layout. `floating` insets the bar with the card corners, edge and shadow and no bottom rule; with `sticky` it sticks with that gap above it, and the page beside it still takes clicks. `shrink` (with `floating`; it implies `sticky`) narrows the bar once the page scrolls past a few pixels: above the fold point the `<nav>` takes the width its content needs (the brand, the links and the actions, with only the nav's gap between them), centered, and widens again at the top. The header's height never changes, so the page under it does not move. A small script (`NavShrink.astro`, `lib/nav-shrink.ts`, rendered only for a bar with `shrink`) marks the header `data-nav-shrunk` and animates the width by measuring it, so it works in every current browser; the narrow width and its transition are inline styles the script sets, so a site whose bars never shrink ships no CSS for it; under reduced motion and under the calm setting (`data-motion="calm"`, decision 0018) it switches with no animation, as it does for a scroll the reader did not make (a page reopened scrolled down); a scroll after the reader's wheel, touch, key or pointer press animates even while the page is still loading; and without the script the bar stays sticky at its normal width. Without `floating` it does nothing. A breaking change: `Navbar` used to take `linksAlign`; use `NavbarCentered` for centered links, and `NavbarSimple` for the old default. A breaking change: `outline-on-band-accent` is gone; put `focus-on-band` on the wrapper (the Navbar's header and the Footer have it), which reaches inputs too.
 - `Card` is the card family's shell: it always shows `media`, `header`, the default slot and `footer` in that order, whatever order you write them in, and leaves out a slot that renders empty. It is a column, so the default slot's children sit straight in it and take its gap. The footer takes the free height above it, so in a row of stretched cards every footer sits on the bottom edge. `CardMedia`, `CardSide` and `CardOverlay` are recipes built on it. With `href`, only the title is a link; its `::after` covers the card, so a click anywhere follows it and the focus ring goes round the whole card.
 - `CardSide` sets the image beside the text while the card's content is at least 32rem wide and stacks below that, by the card's own width. It is a named container (`card-side`), so a part inside it that queries an unnamed container still measures its own.
 - `CardOverlay` dims its image with `--ui-scrim` (a dark ink in both modes; text on it is `--ui-scrim-fg`): a light veil over the whole image, and `scrim-rise` behind the text, as on `HeroCover`: the scrim rises slowly under the text from 60%, and fades out on a smooth curve over the 8rem above it (`--scrim-fade`; 16rem if not set). So no line shows, with short text the top of the image stays clear and the text reads at 4.5:1 on any image in every kit preset, light and dark.
@@ -238,7 +238,7 @@ import Navbar from "@astronomic/ui/components/Navbar.astro";
 
   ```astro
   ---
-  import { describedBy } from "@astronomic/ui/lib/field.ts";
+  import { describedBy } from "@astronomic-dev/ui/lib/field.ts";
   ---
   <Field label="Email" for="email" hint="We reply within two days." error={error} required>
     <Input id="email" name="email" type="email" required invalid={!!error} aria-describedby={describedBy("email", { hint: true, error })} />
@@ -255,9 +255,9 @@ import Navbar from "@astronomic/ui/components/Navbar.astro";
 
 ```astro
 ---
-import Field from "@astronomic/ui/components/Field.astro";
-import Form from "@astronomic/ui/components/Form.astro";
-import Input from "@astronomic/ui/components/Input.astro";
+import Field from "@astronomic-dev/ui/components/Field.astro";
+import Form from "@astronomic-dev/ui/components/Form.astro";
+import Input from "@astronomic-dev/ui/components/Input.astro";
 ---
 <Form action="https://formspree.io/f/<id>" honeypot={{ name: "_gotcha" }} submitLabel="Join">
   <Field label="Email" for="join-email" required>
@@ -302,9 +302,9 @@ A heading may mark one phrase with asterisks: `Built for *the long run*`. With `
 
 ```astro
 ---
-import HeroSplit from "@astronomic/ui/components/HeroSplit.astro";
-import StepsColumns from "@astronomic/ui/components/StepsColumns.astro";
-import { plainHeading } from "@astronomic/ui/lib/emphasis.ts";
+import HeroSplit from "@astronomic-dev/ui/components/HeroSplit.astro";
+import StepsColumns from "@astronomic-dev/ui/components/StepsColumns.astro";
+import { plainHeading } from "@astronomic-dev/ui/lib/emphasis.ts";
 const heading = "Build sites that *last*.";
 ---
 <title>{plainHeading(heading)}</title>
@@ -326,7 +326,7 @@ Write `motionScript` inline in `<head>`, after your styles, so the pause flag an
 
 ```astro
 ---
-import { motionScript } from "@astronomic/ui/lib/motion.ts";
+import { motionScript } from "@astronomic-dev/ui/lib/motion.ts";
 ---
 <html lang="en" class="reveal" data-motion={calm ? "calm" : undefined}>
 	<head>
@@ -365,7 +365,7 @@ Astro's `<Image>` works as it is when `src` is an imported image:
 ```astro
 ---
 import { Image } from "astro:assets";
-import TeamGrid from "@astronomic/ui/components/TeamGrid.astro";
+import TeamGrid from "@astronomic-dev/ui/components/TeamGrid.astro";
 import ada from "../photos/ada.jpg";
 ---
 <TeamGrid items={[{ name: "Ada Brook", role: "Design lead", image: { src: ada } }]} imageComponent={Image} />
@@ -378,7 +378,7 @@ For a CMS, write a small wrapper. Pass your own image object as the photo's `src
 ```astro
 ---
 // src/components/KitImage.astro: the kit's photos through EmDash's responsive <Image>.
-import type { ImageComponentProps } from "@astronomic/ui/lib/image.ts";
+import type { ImageComponentProps } from "@astronomic-dev/ui/lib/image.ts";
 import { Image } from "emdash/ui";
 
 type Props = ImageComponentProps;
@@ -393,7 +393,7 @@ On the page, build the photo object in a `.map()` before the items. TypeScript r
 
 ```astro
 ---
-import TeamGrid from "@astronomic/ui/components/TeamGrid.astro";
+import TeamGrid from "@astronomic-dev/ui/components/TeamGrid.astro";
 import KitImage from "../components/KitImage.astro";
 
 // entries: your team entries from EmDash, each with a photo field.
@@ -414,8 +414,8 @@ The Agency theme ships one.
 
 ```astro
 ---
-import LightboxCentered from "@astronomic/ui/components/LightboxCentered.astro";
-import { lightboxAttrs } from "@astronomic/ui/lib/lightbox.ts";
+import LightboxCentered from "@astronomic-dev/ui/components/LightboxCentered.astro";
+import { lightboxAttrs } from "@astronomic-dev/ui/lib/lightbox.ts";
 import desk from "../photos/desk.jpg";
 import shelf from "../photos/shelf.jpg";
 
@@ -476,8 +476,8 @@ Put one `SearchClassic` in the layout, a `SearchButton` in the header, and `Sear
 
 ```astro
 ---
-import SearchButton from "@astronomic/ui/components/SearchButton.astro";
-import SearchClassic from "@astronomic/ui/components/SearchClassic.astro";
+import SearchButton from "@astronomic-dev/ui/components/SearchButton.astro";
+import SearchClassic from "@astronomic-dev/ui/components/SearchClassic.astro";
 ---
 <header>
 	<SearchButton main />
@@ -489,7 +489,7 @@ import SearchClassic from "@astronomic/ui/components/SearchClassic.astro";
 ```astro
 ---
 // src/pages/search.astro
-import SearchPage from "@astronomic/ui/components/SearchPage.astro";
+import SearchPage from "@astronomic-dev/ui/components/SearchPage.astro";
 ---
 <h1>Search</h1>
 <SearchPage />
@@ -515,9 +515,9 @@ A button that opens a small panel over the page: the browser's own `popover`, wi
 
 ```astro
 ---
-import Popover from "@astronomic/ui/components/Popover.astro";
-import PopoverGroup from "@astronomic/ui/components/PopoverGroup.astro";
-import PopoverOption from "@astronomic/ui/components/PopoverOption.astro";
+import Popover from "@astronomic-dev/ui/components/Popover.astro";
+import PopoverGroup from "@astronomic-dev/ui/components/PopoverGroup.astro";
+import PopoverOption from "@astronomic-dev/ui/components/PopoverOption.astro";
 ---
 
 <Popover label="Home type" summary="choices" anyText="Any type" countText="{n} types">
@@ -556,8 +556,8 @@ The listing card and the filters read one fields list. The parts never know your
 
 ```astro
 ---
-import ListingCardInset from "@astronomic/ui/components/ListingCardInset.astro";
-import { checkFields, type ListingField } from "@astronomic/ui/lib/listing.ts";
+import ListingCardInset from "@astronomic-dev/ui/components/ListingCardInset.astro";
+import { checkFields, type ListingField } from "@astronomic-dev/ui/lib/listing.ts";
 
 const fields = checkFields([
 	{ key: "price", label: "Price", labels: { buy: "Price", rent: "Rent" }, kind: "range", format: "price", period: { buy: "once", rent: "month" }, steps: { buy: [500000, 750000, 1000000], rent: [2000, 3000, 4000] }, card: false, resetOnMode: true },
@@ -673,7 +673,7 @@ Named classes: every value a component reads from a token has a name in `theme.c
 
 ## Design system pages
 
-`@astronomic/ui/system` adds four pages that show a site's design system:
+`@astronomic-dev/ui/system` adds four pages that show a site's design system:
 
 | Route | Shows |
 | --- | --- |
@@ -687,7 +687,7 @@ They exist in `astro dev`. A build adds them only with `ASTRONOMIC_SYSTEM=1`. `a
 Turn them on in `astro.config.mjs`:
 
 ```js
-import { astronomicSystem } from "@astronomic/ui/system";
+import { astronomicSystem } from "@astronomic-dev/ui/system";
 
 export default defineConfig({
 	integrations: [
@@ -735,7 +735,7 @@ export const screens: Screen[] = [
 
 ### Footer links
 
-`@astronomic/ui/system/link` exports two values, each `null` when the pages are off:
+`@astronomic-dev/ui/system/link` exports two values, each `null` when the pages are off:
 
 - `systemLink`: the start page (with `BASE_URL`).
 - `systemLinks`: every page as `{ label, href }` (Overview, Foundations, Components, Sections), for a footer column.
@@ -744,7 +744,7 @@ It is a real file that exports `null`; the integration serves the real values in
 
 ```astro
 ---
-import { systemLinks } from "@astronomic/ui/system/link";
+import { systemLinks } from "@astronomic-dev/ui/system/link";
 ---
 {systemLinks && (
 	<nav aria-label="Design system">

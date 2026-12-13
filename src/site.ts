@@ -6,13 +6,13 @@
  * extras, the footer, and where the two forms post. Keep "Astronomic UI" only where you want it: here it is in the
  * hero and the footer (the site name, in the nav bar and the page titles, is in the content).
  */
-import type { FeatureIconItem } from "@astronomic/ui/components/FeatureGridIcons.astro";
-import type { FooterColumn } from "@astronomic/ui/components/FooterColumns.astro";
-import type { LogoStripItem } from "@astronomic/ui/components/LogoStrip.astro";
-import type { StatItem } from "@astronomic/ui/components/Stats.astro";
-import type { StepsItem } from "@astronomic/ui/components/StepItem.astro";
-import type { TeamMemberItem } from "@astronomic/ui/components/TeamMember.astro";
-import type { TestimonialItem } from "@astronomic/ui/components/Testimonial.astro";
+import type { FeatureIconItem } from "@astronomic-dev/ui/components/FeatureGridIcons.astro";
+import type { FooterColumn } from "@astronomic-dev/ui/components/FooterColumns.astro";
+import type { LogoStripItem } from "@astronomic-dev/ui/components/LogoStrip.astro";
+import type { StatItem } from "@astronomic-dev/ui/components/Stats.astro";
+import type { StepsItem } from "@astronomic-dev/ui/components/StepItem.astro";
+import type { TeamMemberItem } from "@astronomic-dev/ui/components/TeamMember.astro";
+import type { TestimonialItem } from "@astronomic-dev/ui/components/Testimonial.astro";
 import Blocks from "./icons/blocks.svg";
 import FileText from "./icons/file-text.svg";
 import Moon from "./icons/moon.svg";

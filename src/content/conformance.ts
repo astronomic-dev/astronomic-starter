@@ -1,8 +1,8 @@
 /** The starter's conformance options: model field checks and queries to try. */
-import type { CheckOptions } from "@astronomic/content";
+import type { CheckOptions, Collection } from "@astronomic/content";
 import { body, fields, nonEmpty, optImage, optStr, sortedTerms } from "@astronomic/theme-core/conformance";
 import { byText } from "@astronomic/theme-core/content";
-import type { Guide } from "./model";
+import type { Guide, GuideQuery } from "./model";
 
 // The starter's rules: a required string (title, term slug and label) is not
 // empty, an image may be missing (the model has `image?`), and terms sort by
@@ -45,7 +45,7 @@ export const checks: CheckOptions = {
 		pages: { validate: (e) => fields(e, { title: str, body }) },
 		guides: {
 			validate: (e) => fields(e, { title: str, excerpt: optStr, body, series: seriesPart }),
-			queries: [{ series: "getting-started" }],
+			// No `queries`: one must leave an entry out, and the sample guides are all in one series (seriesFilterProblems).
 		},
 		series: { validate: (e) => fields(e, { title: str, description: optStr }) },
 	},
@@ -68,6 +68,21 @@ export function guideProblems(guides: Guide[], series: { slug: string }[]): stri
 		const other = parts.get(key);
 		if (other) problems.push(`series "${ref.slug}": part ${part} is both "${other}" and "${g.slug}"`);
 		parts.set(key, g.slug);
+	}
+	return problems;
+}
+
+/** The `series` filter keeps a series' guides and no others, and none for a series that does not exist. */
+export async function seriesFilterProblems(col: Collection<Guide, GuideQuery>, guides: Guide[], series: { slug: string }[]): Promise<string[]> {
+	const problems: string[] = [];
+	const ctx = { cache() {} };
+	for (const slug of [...series.map((s) => s.slug), "__no-such-series__"]) {
+		const label = `(${JSON.stringify({ series: slug })})`;
+		const want = guides.filter((g) => g.series.ref.slug === slug).map((g) => g.slug).sort().join(", ");
+		const got = (await col.list({ series: slug }, ctx)).items.map((g) => g.slug).sort().join(", ");
+		if (got !== want) problems.push(`guides.list${label}: got [${got}], want [${want}]`);
+		const slugs = [...(await col.slugs({ series: slug }, ctx))].sort().join(", ");
+		if (slugs !== want) problems.push(`guides.slugs${label}: got [${slugs}], want [${want}]`);
 	}
 	return problems;
 }

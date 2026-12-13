@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import { contentSource } from "@astronomic/content/astro";
 import { contentTests, privateResponses, staticSearch } from "@astronomic/theme-core/astro";
-import { astronomicSystem } from "@astronomic/ui/system";
+import { astronomicSystem } from "@astronomic-dev/ui/system";
 
 // The content source: the one switch. A name of a source in src/content/sources/
 // ("markdown", "emdash", or your own). CONTENT_SOURCE overrides it (used by tests).
