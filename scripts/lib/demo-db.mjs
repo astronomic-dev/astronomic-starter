@@ -11,7 +11,7 @@
  *      tests compare the two sources, dates included.
  *
  * Steps 3 and 4 write EmDash's internal tables directly: `media`, and `published_at` and `created_at` in `ec_posts`.
- * Written for EmDash 1.1.0, checked against 1.4.0; check this file when you upgrade EmDash. Needs Node 22.5+
+ * Written for EmDash 1.1.0, checked against 1.7.1; check this file when you upgrade EmDash. Needs Node 22.5+
  * (`node:sqlite`).
  *
  * `useFreshDemoDatabase()` is for the test runners: it seeds a new database in a temp folder and points EmDash at it
